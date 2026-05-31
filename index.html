@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RitmoInterval - Entrenador Personal de Running</title>
+    <meta name="description" content="Temporizador de intervalos premium para corredores principiantes. Entrena hoy con el método caminar-correr de forma guiada.">
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- PWA / Mobile web app capability -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0f1d">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background decorative glows -->
+        <div class="glow glow-1" id="glow-1"></div>
+        <div class="glow glow-2" id="glow-2"></div>
+
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">RitmoInterval</span>
+            </div>
+            <button class="settings-toggle" id="btn-settings-toggle" aria-label="Configurar intervalos">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </header>
+
+        <main class="app-main">
+            <!-- Active Workout State View -->
+            <section class="timer-section">
+                <!-- Status Badge (Trote vs Caminata vs Calentamiento) -->
+                <div class="status-badge" id="workout-phase-badge">
+                    <span class="badge-dot"></span>
+                    <span id="txt-current-phase">Listo para iniciar</span>
+                </div>
+
+                <!-- Big Countdown Circle -->
+                <div class="progress-ring-container">
+                    <svg class="progress-ring" width="300" height="300">
+                        <circle class="progress-ring__background" stroke="rgba(255,255,255,0.06)" stroke-width="8" fill="transparent" r="130" cx="150" cy="150" />
+                        <circle class="progress-ring__circle" id="progress-circle" stroke="url(#gradient-run)" stroke-width="12" stroke-linecap="round" fill="transparent" r="130" cx="150" cy="150" />
+                        <defs>
+                            <linearGradient id="gradient-run" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff416c" />
+                                <stop offset="100%" stop-color="#ff4b2b" />
+                            </linearGradient>
+                            <linearGradient id="gradient-walk" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00b4db" />
+                                <stop offset="100%" stop-color="#0083b0" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <!-- Core Timer Numbers -->
+                    <div class="timer-display">
+                        <div class="timer-time" id="lbl-time">01:00</div>
+                        <div class="timer-next" id="lbl-next-action">Luego: Caminata 2m</div>
+                    </div>
+                </div>
+
+                <!-- Round & Stats Panel -->
+                <div class="stats-panel">
+                    <div class="stat-card">
+                        <span class="stat-label">Serie</span>
+                        <span class="stat-value" id="lbl-round">1 <span class="stat-total">/ 6</span></span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Tiempo Total</span>
+                        <span class="stat-value" id="lbl-total-elapsed">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Round Progress Indicator Pills -->
+                <div class="rounds-indicator" id="rounds-pills-container">
+                    <!-- Dynamic pills will be added here by JS -->
+                </div>
+            </section>
+
+            <!-- Bottom Action Controls -->
+            <section class="controls-section">
+                <button class="btn btn-secondary btn-icon-only" id="btn-reset" aria-label="Reiniciar" disabled>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                </button>
+                
+                <button class="btn btn-primary" id="btn-start" aria-label="Iniciar entrenamiento">
+                    <span class="btn-primary-glow"></span>
+                    <span class="btn-text-content">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" id="svg-start-icon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span id="btn-start-text">Empezar</span>
+                    </span>
+                </button>
+            </section>
+        </main>
+
+        <!-- Settings Slide-over Panel -->
+        <aside class="settings-panel" id="settings-panel" aria-hidden="true">
+            <div class="settings-backdrop" id="settings-backdrop"></div>
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h2>Personalizar Entrenamiento</h2>
+                    <button class="btn-close" id="btn-settings-close" aria-label="Cerrar ajustes">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <!-- Trote Duration -->
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <span class="settings-title">Intervalo de Trote (Correr)</span>
+                            <span class="settings-desc">El tiempo que mantendrás un trote suave</span>
+                        </div>
+                        <div class="number-picker">
+                            <button class="btn-picker" id="btn-trote-minus">-</button>
+                            <span class="picker-value" id="val-trote">1:00</span>
+                            <button class="btn-picker" id="btn-trote-plus">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Caminata Duration -->
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <span class="settings-title">Intervalo de Caminata</span>
+                            <span class="settings-desc">El tiempo para recuperar el aliento</span>
+                        </div>
+                        <div class="number-picker">
+                            <button class="btn-picker" id="btn-walk-minus">-</button>
+                            <span class="picker-value" id="val-walk">2:00</span>
+                            <button class="btn-picker" id="btn-walk-plus">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Total Rounds -->
+                    <div class="settings-item">
+                        <div class="settings-info">
+                            <span class="settings-title">Series Totales (Rondas)</span>
+                            <span class="settings-desc">Cuántas veces se repite el ciclo</span>
+                        </div>
+                        <div class="number-picker">
+                            <button class="btn-picker" id="btn-rounds-minus">-</button>
+                            <span class="picker-value" id="val-rounds">6</span>
+                            <button class="btn-picker" id="btn-rounds-plus">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Audio / Vibration Preferences -->
+                    <div class="settings-item-checkbox">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk-audio" checked>
+                            <span class="checkmark"></span>
+                            <div class="checkbox-label">
+                                <span class="checkbox-title">Alertas de Sonido (Audio)</span>
+                                <span class="checkbox-desc">Sintetizador de beeps cuando cambia la fase</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="settings-item-checkbox">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk-vibrate" checked>
+                            <span class="checkmark"></span>
+                            <div class="checkbox-label">
+                                <span class="checkbox-title">Alertas de Vibración</span>
+                                <span class="checkbox-desc">Pulso vibratorio en el bolsillo (celular)</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="settings-item-checkbox">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk-wakelock" checked>
+                            <span class="checkmark"></span>
+                            <div class="checkbox-label">
+                                <span class="checkbox-title">Mantener Pantalla Activa</span>
+                                <span class="checkbox-desc">Evita que el celular bloquee la pantalla</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-save" id="btn-settings-save">Aplicar Ajustes</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Wake Lock Status Indicator -->
+        <footer class="app-footer">
+            <span class="wakelock-status" id="lbl-wakelock-status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+                Pantalla en reposo normal
+            </span>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>

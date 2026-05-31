@@ -1,0 +1,678 @@
+/* ==========================================================================
+   RitmoInterval - Modern Minimalist Design System
+   ========================================================================== */
+
+:root {
+    /* Color Palette - Premium Slate Dark Mode */
+    --bg-app: hsl(224, 71%, 4%);
+    --bg-card: hsla(222, 47%, 11%, 0.7);
+    --bg-card-border: hsla(217, 30%, 20%, 0.4);
+    
+    --text-primary: hsl(210, 40%, 98%);
+    --text-secondary: hsl(215, 20%, 65%);
+    --text-muted: hsl(217, 10%, 45%);
+    
+    /* Dynamic Theme Colors - Switched by Javascript class on body */
+    --theme-hue: 14; /* Default: Trote (Orange-Red) */
+    --theme-sat: 100%;
+    --theme-light: 57%;
+    
+    --theme-color: hsl(var(--theme-hue), var(--theme-sat), var(--theme-light));
+    --theme-glow: hsla(var(--theme-hue), var(--theme-sat), var(--theme-light), 0.15);
+    --theme-glow-strong: hsla(var(--theme-hue), var(--theme-sat), var(--theme-light), 0.4);
+    
+    /* Interface elements */
+    --shadow-premium: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --font-ui: 'Inter', -apple-system, sans-serif;
+    --font-timer: 'Outfit', sans-serif;
+}
+
+/* Phase specifics */
+body.phase-running {
+    --theme-hue: 14; /* Bright Coral/Red-Orange */
+}
+
+body.phase-walking {
+    --theme-hue: 174; /* Electric Cyan/Teal */
+}
+
+body.phase-idle {
+    --theme-hue: 250; /* Indigo for Idle/Ready */
+}
+
+/* Reset & Core Setup */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-app);
+    font-family: var(--font-ui);
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+/* Base Layout */
+.app-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh; /* Dynamic viewport height for mobile browsers */
+    max-width: 480px;
+    margin: 0 auto;
+    background-color: var(--bg-app);
+    padding: 16px 20px 24px;
+    z-index: 1;
+}
+
+/* Ambient glow blobs in background */
+.glow {
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background-color: var(--theme-color);
+    filter: blur(100px);
+    opacity: 0.12;
+    transition: var(--transition-smooth);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.glow-1 {
+    top: -50px;
+    left: -50px;
+}
+
+.glow-2 {
+    bottom: 50px;
+    right: -50px;
+}
+
+/* Header */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 56px;
+    margin-bottom: 12px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo-icon {
+    font-size: 20px;
+    filter: drop-shadow(0 0 10px var(--theme-glow-strong));
+}
+
+.logo-text {
+    font-family: var(--font-timer);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--text-primary) 30%, var(--theme-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: var(--transition-smooth);
+}
+
+.settings-toggle {
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    color: var(--text-secondary);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: var(--transition-smooth);
+}
+
+.settings-toggle:hover, .settings-toggle:active {
+    color: var(--theme-color);
+    border-color: var(--theme-glow-strong);
+    box-shadow: 0 0 15px var(--theme-glow);
+}
+
+/* Main Display */
+.app-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.timer-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Dynamic Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-premium);
+    transition: var(--transition-smooth);
+}
+
+.badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--theme-color);
+    box-shadow: 0 0 8px var(--theme-color);
+    transition: var(--transition-smooth);
+}
+
+/* Progress Circular Ring */
+.progress-ring-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.progress-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: rotate(-90deg); /* Rotate to make it start at 12 o'clock */
+}
+
+.progress-ring__circle {
+    transition: stroke-dashoffset 0.1s linear, stroke var(--transition-smooth);
+    filter: drop-shadow(0 0 8px var(--theme-glow-strong));
+}
+
+.timer-display {
+    text-align: center;
+    z-index: 2;
+}
+
+.timer-time {
+    font-family: var(--font-timer);
+    font-weight: 900;
+    font-size: 64px;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.timer-next {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition-smooth);
+}
+
+/* Stats Panel Grid */
+.stats-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-family: var(--font-timer);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.stat-total {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* Pill Visual Indicator */
+.rounds-indicator {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+    max-width: 300px;
+}
+
+.round-pill {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.08);
+    transition: var(--transition-smooth);
+}
+
+.round-pill.completed {
+    background-color: var(--text-muted);
+}
+
+.round-pill.active {
+    background-color: var(--theme-color);
+    box-shadow: 0 0 8px var(--theme-color);
+}
+
+/* Bottom Controls Section */
+.controls-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+/* Buttons */
+.btn {
+    border: none;
+    outline: none;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+}
+
+.btn-secondary {
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    color: var(--text-secondary);
+    backdrop-filter: blur(10px);
+}
+
+.btn-secondary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn-secondary:not(:disabled):active {
+    background: hsla(222, 47%, 16%, 0.9);
+    color: var(--text-primary);
+}
+
+.btn-icon-only {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+}
+
+.btn-primary {
+    position: relative;
+    height: 64px;
+    padding: 0 36px;
+    border-radius: 32px;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--theme-color), hsl(var(--theme-hue), var(--theme-sat), calc(var(--theme-light) - 10%)));
+    box-shadow: 0 8px 24px var(--theme-glow-strong);
+    overflow: hidden;
+}
+
+.btn-primary-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transform: translateX(-100%);
+}
+
+.btn-primary:active .btn-primary-glow {
+    transform: translateX(100%);
+    transition: transform 0.6s ease;
+}
+
+.btn-primary-glow::after {
+    content: '';
+}
+
+.btn-text-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    z-index: 2;
+}
+
+/* Settings Slide-over Panel */
+.settings-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    visibility: hidden;
+    transition: visibility 0.4s;
+}
+
+.settings-panel.active {
+    visibility: visible;
+}
+
+.settings-backdrop {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(3, 5, 10, 0.85);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.settings-panel.active .settings-backdrop {
+    opacity: 1;
+}
+
+.settings-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 85%;
+    background-color: hsl(224, 50%, 6%);
+    border-top: 1px solid var(--bg-card-border);
+    border-radius: 32px 32px 0 0;
+    padding: 24px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 -20px 40px rgba(0, 0, 0, 0.8);
+}
+
+.settings-panel.active .settings-content {
+    transform: translateY(0);
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.settings-header h2 {
+    font-family: var(--font-timer);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    padding-bottom: 12px;
+    max-height: calc(100vh - 250px);
+}
+
+/* Settings Row Items */
+.settings-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    padding: 16px;
+    border-radius: 16px;
+    gap: 12px;
+}
+
+.settings-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.settings-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.settings-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Number selector picker buttons */
+.number-picker {
+    display: flex;
+    align-items: center;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    border: 1px solid var(--bg-card-border);
+    padding: 2px;
+}
+
+.btn-picker {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-picker:active {
+    background-color: rgba(255,255,255,0.06);
+}
+
+.picker-value {
+    font-family: var(--font-timer);
+    font-weight: 700;
+    font-size: 15px;
+    width: 50px;
+    text-align: center;
+}
+
+/* Toggle Checkbox Styles */
+.settings-item-checkbox {
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    padding: 16px;
+    border-radius: 16px;
+}
+
+.checkbox-container {
+    display: flex;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    align-items: center;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: relative;
+    height: 24px;
+    width: 24px;
+    background-color: rgba(0,0,0,0.3);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 6px;
+    margin-right: 16px;
+    flex-shrink: 0;
+    transition: var(--transition-smooth);
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    border-color: var(--theme-color);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: var(--theme-color);
+    border-color: var(--theme-color);
+    box-shadow: 0 0 10px var(--theme-glow-strong);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-container .checkmark:after {
+    left: 8px;
+    top: 4px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.checkbox-label {
+    display: flex;
+    flex-direction: column;
+}
+
+.checkbox-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.checkbox-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.btn-save {
+    background: var(--text-primary);
+    color: var(--bg-app);
+    height: 50px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.btn-save:active {
+    transform: scale(0.98);
+}
+
+/* Footer Statuses */
+.app-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 24px;
+    margin-top: 8px;
+}
+
+.wakelock-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: var(--transition-smooth);
+}
+
+.wakelock-status.active {
+    color: var(--theme-color);
+}
+
+.wakelock-status.active svg {
+    filter: drop-shadow(0 0 5px var(--theme-glow-strong));
+}
+
+/* Scrollbar styling for settings */
+.settings-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.settings-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.settings-body::-webkit-scrollbar-thumb {
+    background: var(--bg-card-border);
+    border-radius: 2px;
+}
